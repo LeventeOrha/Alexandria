@@ -453,28 +453,34 @@ class API:
         )
         root.destroy() # close tkinter
 
-        # Check file extension
-        if filePath.rsplit(".", 1)[1] in ["png", "jpg", "jpeg", "svg"]:
-            print("filePath =", repr(filePath), flush=True)
-            print("shutil.copy =", shutil.copy, flush=True)
-            print("os.path.basename =", os.path.basename, flush=True)
-            print("cwd =", os.getcwd(), flush=True)
+        with open("background.log", "wt") as out:
+            out.write(f"File path given: {filePath}\n")
 
-            # Copy the file in the images folder
-            try:
-                destination_folder = os.path.abspath("./src/ui/images")
-                shutil.copy(filePath, destination_folder)
-            except shutil.SameFileError:
-                pass
+            # Check file extension
+            if filePath.rsplit(".", 1)[1].lower() in ["png", "jpg", "jpeg", "svg"]:
+                out.write(f"shutil.copy: {shutil.copy}\n")
+                out.write(f"os.path.basename: {os.path.basename}\n")
+                out.write(f"cwd: {os.getcwd()}\n")
 
-            print("dir now contains:", os.listdir(destination_folder), flush=True)
-            # Extract the filename itself
-            fileName = os.path.basename(filePath)
-            print("basename =", repr(fileName), flush=True)
+                # Copy the file in the images folder
+                try:
+                    destination_folder = os.path.abspath("./src/ui/images")
+                    dest = shutil.copy(filePath, destination_folder)
+                    out.write(f"Shutil return: {dest}")
+                except shutil.SameFileError:
+                    pass
+                except Exception as e:
+                    out.write(f"Error occured:\n{e}\n\n")
 
-            # Save the file's NAME and return it
-            self.params["background"] = fileName
-            return fileName
+                out.write(f"Designated folder now contains: {os.listdir(destination_folder)}\n")
+                # Extract the filename itself
+                fileName = os.path.basename(filePath)
+                out.write(f"Basename repr: {repr(fileName)}\n")
+                out.write(f"Basename: {fileName}\n")
+
+                # Save the file's NAME and return it
+                self.params["background"] = fileName
+                return fileName
 
     def getHistory(self) -> list[dict[str, str]]:
         """
