@@ -462,9 +462,10 @@ class API:
                 out.write(f"os.path.basename: {os.path.basename}\n")
                 out.write(f"cwd: {os.getcwd()}\n")
 
+                destination_folder = os.path.abspath("./src/ui/images")
+
                 # Copy the file in the images folder
                 try:
-                    destination_folder = os.path.abspath("./src/ui/images")
                     dest = shutil.copy(filePath, destination_folder)
                     out.write(f"Shutil return: {dest}")
                 except shutil.SameFileError:
