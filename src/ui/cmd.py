@@ -49,7 +49,7 @@ class CMD:
         ai_settings = u.readSettings(params["AI_settings"])
 
         self.google = Google(API_keys["GB_API"], self.db)
-        self.ai = AI(API_keys, params["Gemini_model"], ai_settings, self.db)
+        self.ai = AI(API_keys, params["Gemini_model"], params["Gemini_daily_limit"], ai_settings, self.db)
 
         if self.db.is_new:
             u.writeSettings(params)
