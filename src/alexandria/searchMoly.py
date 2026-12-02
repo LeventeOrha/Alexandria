@@ -9,6 +9,7 @@ from datetime import datetime
 from bs4 import BeautifulSoup
 from alexandria.data import Book, Database
 import alexandria.categories as transl
+from alexandria.decorators import error_handler_class, error_handler
 from alexandria.img import getColor
 
 hungarian_months = {
@@ -26,6 +27,7 @@ hungarian_months = {
     "december": 12,
 }
 
+@error_handler
 def parse_hungarian_date(date_str):
     """
     From <év (4)>. <hónap> <nap>. format to actual datetime object
@@ -38,6 +40,7 @@ def parse_hungarian_date(date_str):
     
     return datetime(year, month, day)
 
+@error_handler
 def cleanText(text):
     """
     Clear invisible unicode characters from any text
@@ -46,6 +49,7 @@ def cleanText(text):
     text = ' '.join(text.split())
     return text
 
+@error_handler_class
 class Moly:
     base_url = "https://moly.hu"
 

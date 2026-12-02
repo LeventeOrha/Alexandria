@@ -1,3 +1,4 @@
+from alexandria.decorators import error_handler_class, error_handler
 from dataclasses import dataclass, asdict
 from typing import List
 import sqlite3
@@ -5,6 +6,7 @@ import json
 import os
 import tkinter as tk
 
+@error_handler
 def askUserConfirmation(title: str):
     root = tk.Tk()
     root.title = title
@@ -57,6 +59,7 @@ class Book:
         return s
     
 # Database class, to not open connection again and again
+@error_handler_class
 class Database:
 
     def __init__(self, datafile: str):

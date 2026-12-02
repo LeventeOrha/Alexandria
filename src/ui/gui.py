@@ -16,9 +16,11 @@ import alexandria.utils as au
 from alexandria.searchGoogle import Google
 from alexandria.searchMoly import Moly
 from alexandria.searchOLibrary import OpenLibrary
+from alexandria.decorators import error_handler_class, error_handler
 from alexandria.ai import AI
 import alexandria.categories as acats
 
+@error_handler_class
 class Shelves:
     def __init__(self, source: str):
         self.source = source
@@ -121,7 +123,7 @@ class Shelves:
         finally:
             conn.close()
 
-
+@error_handler_class
 class API:
     def __init__(self, params: dict):
         """
@@ -548,7 +550,7 @@ class API:
             book["shelf"] = shelf
         self.shelves.saveShelf(books)
 
-
+@error_handler
 def main(params: dict, debug: bool = False):
     api = API(params)
 

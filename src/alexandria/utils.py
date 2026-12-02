@@ -1,12 +1,13 @@
 """
 Utility functions, used in different codes
 """
-
+from alexandria.decorators import error_handler
 import json
 import os
 
 SETTINGS = "./datafiles/settings.json"
 
+@error_handler
 def checkSettings() -> None:
     if os.path.isfile(SETTINGS):
         return
@@ -26,7 +27,7 @@ def checkSettings() -> None:
     s += "Restart program if you have found it. Bye!"
     raise KeyError(s)
             
-
+@error_handler
 def readSettings(file: str = SETTINGS) -> dict[str, str]:
     """
     Read the settings file
@@ -40,6 +41,7 @@ def readSettings(file: str = SETTINGS) -> dict[str, str]:
         params = json.load(inp)
     return params
 
+@error_handler
 def writeSettings(params: dict) -> None:
     """
     Write `params` dictionary out into the settings file
@@ -48,6 +50,7 @@ def writeSettings(params: dict) -> None:
         json.dump(params, out, ensure_ascii=False, indent=4)
     return
 
+@error_handler
 def createSettings() -> dict[str, str]:
     """
     Create factory settings

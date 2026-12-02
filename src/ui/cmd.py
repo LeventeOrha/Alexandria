@@ -11,9 +11,11 @@ from alexandria.data import Database, Book
 from alexandria.searchGoogle import Google
 from alexandria.searchMoly import Moly
 from alexandria.searchOLibrary import OpenLibrary
+from alexandria.decorators import error_handler_class
 from alexandria.img import getColor
 from datetime import date
 
+@error_handler_class
 class CMD:
     def __init__(self, params: dict):
         """

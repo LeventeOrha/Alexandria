@@ -5,9 +5,11 @@ Search a book on OpenLibrary
 import json
 import requests
 from alexandria.data import Book, Database
+from alexandria.decorators import error_handler_class
 import alexandria.categories as transl
 from alexandria.img import getColor
 
+@error_handler_class
 class OpenLibrary:
     def __init__(self, db: Database):
         self.db = db

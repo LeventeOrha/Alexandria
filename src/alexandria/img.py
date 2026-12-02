@@ -1,5 +1,6 @@
 import cv2
 import numpy as np
+from alexandria.decorators import error_handler
 
 from PIL import Image
 import requests
@@ -7,6 +8,7 @@ from io import BytesIO
 from collections import Counter
 import colorsys
 
+@error_handler
 def getColor(url: str) -> str:
     """
     From an image (at given URL) create the most vibrant color

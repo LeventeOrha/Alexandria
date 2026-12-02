@@ -5,7 +5,9 @@ import yaml
 from alexandria.data import Book, Database
 from alexandria.searchGoogle import Google
 from alexandria.searchMoly import Moly
+from alexandria.decorators import error_handler_class
 
+@error_handler_class
 class AI:
     def __init__(self, API_keys: dict, model: str, daily_limit: int, settings: dict, db: Database):
         self.API_KEY = API_keys["Gemini_API"]

@@ -5,8 +5,10 @@ Do a Google Books search
 import requests
 import alexandria.categories as transl
 from alexandria.data import Book, Database
+from alexandria.decorators import error_handler_class
 from alexandria.img import getColor
 
+@error_handler_class
 class Google:
     def __init__(self, API_key: str, db: Database):
         self.API_key = API_key
