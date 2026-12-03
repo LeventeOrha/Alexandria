@@ -212,13 +212,11 @@ class API:
             books = self.moly.searchBook(title, author)
         else:
             books = None
-            if hasattr(self, "gb"):
+            if self.gb is not None:
                 books = self.gb.searchBook(title, author, lang)
 
             if books is None:
                 books = self.ol.searchBook(title, author, lang)
-            if books is None:
-                return None
         return books
 
     def searchByID(self, ID: str) -> dict[str]:
@@ -346,6 +344,8 @@ class API:
         """
         Get how much (percentage) did the user use from the daily limit
         """
+        if hasattr(self, "ai") is False:
+            return 0
         perc = self.ai.n_requests / self.params["Gemini_daily_limit"] * 100
         return perc
 
@@ -390,6 +390,10 @@ class API:
 
         # Save the parameters
         au.writeSettings(self.params)
+
+        # Set up the Google books and AI if not existing
+        if (self.gb is None) and (self.ai is None):
+            self.setUpWithKeys()
         return
 
     def exportLibrary(self) -> str:
