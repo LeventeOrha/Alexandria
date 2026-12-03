@@ -10,7 +10,12 @@ from alexandria.ai import AI
 from alexandria.data import Database, Book
 from alexandria.searchGoogle import Google
 from alexandria.searchMoly import Moly
+from alexandria.searchOLibrary import OpenLibrary
+from alexandria.decorators import error_handler_class
+from alexandria.img import getColor
+from datetime import date
 
+@error_handler_class
 class CMD:
     def __init__(self, params: dict):
         """
@@ -19,6 +24,7 @@ class CMD:
         """
         self.db = Database(params["datafile"])
         self.moly = Moly(self.db)
+        self.ol = OpenLibrary(self.db)
 
         # If everything is new, force to set a language
         self.text = self.readYML(params["Language_file"])
@@ -44,8 +50,8 @@ class CMD:
         API_keys = u.readSettings(params["API_file"])
         ai_settings = u.readSettings(params["AI_settings"])
 
-        self.google = Google(API_keys["GB_API"])
-        self.ai = AI(API_keys, params["Gemini_model"], ai_settings, self.db)
+        self.google = Google(API_keys["GB_API"], self.db)
+        self.ai = AI(API_keys, params["Gemini_model"], params["Gemini_daily_limit"], ai_settings, self.db)
 
         if self.db.is_new:
             u.writeSettings(params)
@@ -75,18 +81,14 @@ class CMD:
         if new_lang == "hu":
             books = self.moly.searchBook(title, author)
             for i in range(len(books)):
-                print(f"{i+1}) {books[i]["title"]} - {books[i]["author"]} ({books[i]["date"]})")
-                for j in range(len(books[i]["imgs"])):
-                    letter = chr(ord('a') + j)
-                    print(f"\t{letter}) {books[i]["imgs"][j]}")
+                print(f"{i+1}) {books[i]["title"]} - {books[i]["author"]} ({books[i]["date"]}) - {books[i]["img"]}")
             
             pick = input(self.text["PickBook"])
 
-            if pick == "c" or len(pick) == 0:
+            if pick == "c" or len(pick) < 1:
                 return
             
-            book = books[int(pick[0]) - 1]
-            img_idx = ord(pick[1]) - ord('a')
+            book = books[int(pick) - 1]
 
             shelf = input(self.text["PickShelf"])
             if input(self.text["PickDate"]) in ["i", "y"]:
@@ -96,11 +98,13 @@ class CMD:
                 start = "---"
                 end = "---"
 
-            book = self.moly.createBook(book["ID"], shelf, img_idx, start, end)
+            book = self.moly.createBook(book["ID"], shelf, book["img"], start, end)
 
         else:
             books = self.google.searchBook(title, author, new_lang)
 
+            if books is None:
+                books = self.ol.searchBook(title, author, new_lang)
             if books is None:
                 print(self.text["SearchNotFound"])
                 return
@@ -123,7 +127,10 @@ class CMD:
                 start = "---"
                 end = "---"
 
-            book = self.google.createBook(book["ID"], shelf, start, end)
+            if "OL" in book["ID"]:
+                book = self.ol.createBook(book["ID"], shelf, start, end)
+            else:
+                book = self.google.createBook(book["ID"], shelf, start, end)
 
         self.db.addBooks([book])
         print(self.text["SuccessfulSaveShelf"].replace("%", shelf))
@@ -149,10 +156,14 @@ class CMD:
         if "moly.hu" in book["ID"]:
             all_data = self.moly.searchByID(book["ID"])
             book["abstract"] = all_data["abs"]
+
+        elif "OL" in book["ID"]:
+            all_data = self.ol.searchByID(book["ID"])
+            book['abstract'] = "New abstract" # TODO - implement abstract extraction
         
         else:
             all_data = self.google.searchByID(book["ID"])
-            book["abstract"] = all_data["volumeInfo"]["description"]
+            book["abstract"] = all_data["abs"]
 
         print(f"{book['title']} - {book['author']}")
         print(book['img'])
@@ -191,6 +202,7 @@ class CMD:
                 "ID": book["ID"],
                 "shelf": book["shelf"] if type(book["shelf"]) is list else book["shelf"].replace(" ", "").split(","),
                 "category": book["category"] if type(book["category"]) is list else book["category"].replace(" ", "").split(","),
+                "color": getColor(book["img"]),
                 "start": book["start"],
                 "end": book["end"]
             }
@@ -205,6 +217,29 @@ class CMD:
             if input(self.text["DeleteEnsuring"]) in ["y", "i"]:
                 self.db.removeBook(book["ID"])
                 print(self.text["DeleteSuccess"])
+
+        elif change == "f":
+            if "Reading" in book["shelf"]:
+                book["shelf"].remove("Reading")
+                book["shelf"].append("Read")
+                book["end"] = date.today().isoformat()
+                b = {
+                    "title": book["title"],
+                    "author": book["author"],
+                    "date": book["date"],
+                    "img": book["img"],
+                    "ID": book["ID"],
+                    "shelf": book["shelf"],
+                    "category": book["category"],
+                    "start": book["start"],
+                    "end": book["end"]
+                }
+
+                book = Book(**b)
+
+                self.db.updateBook(book)
+
+                print(self.text["SuccessfulSave"])
 
         return
 

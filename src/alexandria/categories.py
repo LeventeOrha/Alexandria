@@ -4,10 +4,12 @@ Reading categories in from the categories.yml file
 """
 
 import alexandria.utils as u
+from alexandria.decorators import error_handler
 import yaml
 import re
 import unicodedata
 
+@error_handler
 def readCategories() -> dict[str, dict]:
     """
     Read categories and their translations
@@ -19,6 +21,7 @@ def readCategories() -> dict[str, dict]:
 
     return categories
 
+@error_handler
 def listCategories(lang: str = "en") -> list[str]:
     """
     List out all available categories
@@ -29,6 +32,7 @@ def listCategories(lang: str = "en") -> list[str]:
         cats.append(cat[lang])
     return cats
 
+@error_handler
 def translateCategories(cats: list, lang: str = "en") -> list[str]:
     """
     Translate a list of categories into what is in the database
@@ -54,6 +58,7 @@ def translateCategories(cats: list, lang: str = "en") -> list[str]:
     
     return res
 
+@error_handler
 def normalizeText(s: str):
     """
     From a complicated text, make it just English alphabet characters
@@ -73,6 +78,7 @@ def normalizeText(s: str):
     
     return s
 
+@error_handler
 def translateProperty(key: str, lang: str):
     """
     Translate a property from any language to the in-code language

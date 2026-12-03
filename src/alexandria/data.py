@@ -1,8 +1,31 @@
+from alexandria.decorators import error_handler_class, error_handler
 from dataclasses import dataclass, asdict
 from typing import List
 import sqlite3
 import json
 import os
+import tkinter as tk
+
+@error_handler
+def askUserConfirmation(title: str):
+    root = tk.Tk()
+    root.title = title
+    root.geometry("600x240")
+    result = {"value": False}
+
+    def yes():
+        result["value"] = True
+        root.destroy()
+    def no():
+        root.destroy()
+    tk.Label(root, text = title, wraplength=260).pack(pady=15)
+    frame = tk.Frame(root)
+    frame.pack()
+    tk.Button(frame, text="Yes", width=8, command=yes).pack(side="left", padx=5)
+    tk.Button(frame, text="No", width=8, command=no).pack(side="left", padx=5)
+
+    root.mainloop()
+    return result["value"]
 
 # Book class to hold everything together
 @dataclass
@@ -14,6 +37,7 @@ class Book:
     ID: str
     shelf: List[str]
     category: List[str]
+    color: str
     start: str
     end: str
 
@@ -29,20 +53,21 @@ class Book:
         s += f"\tID: {self.ID}\n"
         s += f"\tshelf: {self.shelf}\n"
         s += f"\tcategory: {self.category}\n"
+        s += f"\tcolor: {self.color}\n"
         s += f"\tstart: {self.start}\n"
         s += f"\tend: {self.end}\n"
         return s
     
 # Database class, to not open connection again and again
+@error_handler_class
 class Database:
 
     def __init__(self, datafile: str):
         self.is_new = not os.path.exists(datafile)
 
         self.filename = datafile
-        self.conn = sqlite3.connect(datafile)
+        self.conn = sqlite3.connect(datafile, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
-        self.cur = self.conn.cursor()
 
         # If the database didn't exist yet, create a new
         if self.is_new:
@@ -52,7 +77,8 @@ class Database:
         """
         Create an empty database with these keys
         """
-        self.cur.execute("""
+        cur = self.conn.cursor()
+        cur.execute("""
         CREATE TABLE IF NOT EXISTS books (
             ID TEXT PRIMARY KEY,
             title TEXT,
@@ -61,6 +87,7 @@ class Database:
             img TEXT,
             shelf TEXT,
             category TEXT,
+            color TEXT,
             start TEXT,
             end TEXT
         )
@@ -93,11 +120,12 @@ class Database:
         data = []
         for book in books:
             data.append((book.ID, book.title, book.author, book.date, book.img,
-                         json.dumps(book.shelf), json.dumps(book.category), book.start, book.end))
+                         json.dumps(book.shelf), json.dumps(book.category), book.color, book.start, book.end))
             
-        self.cur.executemany("""
+        cur = self.conn.cursor()
+        cur.executemany("""
         INSERT OR IGNORE INTO books
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, data)
 
         self.conn.commit()
@@ -111,7 +139,8 @@ class Database:
         data["shelf"] = json.dumps(book.shelf)
         data["category"] = json.dumps(book.category)
 
-        self.cur.execute("""
+        cur = self.conn.cursor()
+        cur.execute("""
         UPDATE books
         SET
             title = :title,
@@ -120,6 +149,7 @@ class Database:
             img = :img,
             shelf = :shelf,
             category = :category,
+            color = :color,
             start = :start,
             end = :end
         WHERE ID = :ID
@@ -132,13 +162,18 @@ class Database:
         """
         Remove book with given ID
         """
-        self.cur.execute("""
-        DELETE FROM books
-        WHERE ID = ?
-        """, (ID,))
+        book = self.searchBy("ID", ID)[0]
+        if askUserConfirmation(f"Do you want to delete {book.title}?"):
+            cur = self.conn.cursor()
+            cur.execute("""
+            DELETE FROM books
+            WHERE ID = ?
+            """, (ID,))
 
-        self.conn.commit()
-        return {"success": True}
+            self.conn.commit()
+            return {"success": True}
+        else:
+            return {"success": False}
     
     def searchBy(self, key: str, value: str) -> list[Book]:
         """
@@ -157,7 +192,7 @@ class Database:
         """
         allowed_columns = [
             "ID", "title", "author", "date",
-            "img", "start", "end", "category", "shelf"
+            "img", "start", "end", "category", "shelf", "color"
         ]
 
         if key == "category":
@@ -170,12 +205,13 @@ class Database:
         if key not in allowed_columns:
             raise ValueError(f"Invalid column name - {key}")
         
-        self.cur.execute(
+        cur = self.conn.cursor()
+        cur.execute(
             f"SELECT * FROM books WHERE LOWER({key}) LIKE LOWER(?)",
             (f"%{value}%",)
         )
 
-        rows = self.cur.fetchall()
+        rows = cur.fetchall()
 
         return [self.rowToBook(row) for row in rows]
 
@@ -183,9 +219,10 @@ class Database:
         """
         Get all books from the database
         """
-        self.cur.execute("SELECT * FROM books")
+        cur = self.conn.cursor()
+        cur.execute("SELECT * FROM books")
 
-        rows = self.cur.fetchall()
+        rows = cur.fetchall()
 
         return [self.rowToBook(row) for row in rows]
     
@@ -234,10 +271,12 @@ class Database:
         """
         books =self.getAllBooks()
         with open(filename, "wt", encoding="utf-8") as out:
+            out.write("# ID; Title; Author; Publish date; Start date; End date; Shelves; Categories; Color; Image\n")
             for book in books:
                 s = f"{book.ID};{book.title};{book.author};{book.date};{book.start};{book.end};"
                 s += f"{", ".join(book.shelf)};"
                 s += f"{", ".join(book.category)};"
+                s += f"{book.color};"
                 s += f"{book.img}\n"
                 out.write(s)
         return {"success": True}
@@ -256,8 +295,9 @@ class Database:
         """
         Check if book with ID exists
         """
-        self.cur.execute("SELECT 1 FROM books WHERE ID = ? LIMIT 1", (ID,))
-        exists = self.cur.fetchone() is not None
+        cur = self.conn.cursor()
+        cur.execute("SELECT 1 FROM books WHERE ID = ? LIMIT 1", (ID,))
+        exists = cur.fetchone() is not None
         return exists
     
     def importCSV(self, filename: str) -> list[Book]:
@@ -273,6 +313,7 @@ class Database:
         with open(filename, "rt", encoding="utf-8") as inp:
             books = []
             for line in inp:
+                if "Categories" in line: continue # Skip the first line
                 book = {}
                 parts = line.strip().split(";")
                 book["ID"] = parts[0]
@@ -283,7 +324,8 @@ class Database:
                 book["end"] = parts[5]
                 book["shelf"] = parts[6].split(", ")
                 book["category"] = parts[7].split(", ")
-                book["img"] = parts[8]
+                book["color"] = parts[8]
+                book["img"] = parts[9]
                 books.append(Book(**book))
 
         new_books = []

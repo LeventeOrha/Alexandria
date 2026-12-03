@@ -5,7 +5,7 @@ en:
   GeminiAPI: "Paste here Gemini API key: "
   WelcomeText: "Welcome to Alexandria!"
   Options: |
-    1) Search a new book
+    1) Add a new book
     2) List a shelf
     3) Search in my library
     4) Talk with the librarian
@@ -54,7 +54,7 @@ en:
   SettingsOptionsChoose: "Which one do you want to change? "
   ChooseLanguage: "Write the code of the language: "
   AiModelChange: "New model: "
-  ModifyBook: "Press 'm' to modify the book, 'd' to delete, or Enter to return to the Main menu. "
+  ModifyBook: "Press 'm' to modify the book, 'd' to delete, 'f' to mark as finish, or Enter to return to the Main menu. "
   PropertyToModify: "Which property do you want to modify? "
   PropertyValue: "New value: "
   SuccessfulSave: "Book saved successfully!"
@@ -66,7 +66,7 @@ en:
   SuccessfulImport: "Import successful!"
   DeleteEnsuring: "Are you sure you want to delete this book? (y/n) "
   DeleteSuccess: "Book successfully deleted!"
-  SearchNotFound: "Sorry, I didn't find such a book."
+  SearchNotFound: "No such book found."
 
 hu:
   APIFileNotFound: "Nem található API kulcs fájl. Szeretne újat készíteni? (i/n) "
@@ -74,7 +74,7 @@ hu:
   GeminiAPI: "Illessze be a Gemini API kulcsot: "
   WelcomeText: "Üdv Alexandriában!"
   Options: |
-    1) Új könyv keresése
+    1) Új könyv hozzáadása
     2) Egy polc megtekintése
     3) Keresés a könyvtárban
     4) Beszélgetés a könyvtárossal
@@ -123,7 +123,7 @@ hu:
   SettingsOptionsChoose: "Melyiket szeretné megváltoztatni? "
   ChooseLanguage: "Adja meg a kívánt nyelv kódját: "
   AiModelChange: "Adja meg az új modelt: "
-  ModifyBook: "Üssön le 'm'-et a könyv módosításához, 'd'-t a törléshez, vagy Entert a főmenübe való visszatéréshez. "
+  ModifyBook: "Üssön le 'm'-et a könyv módosításához, 'd'-t a törléshez, 'f'-et az olvasottként való megjelöléshez, vagy Entert a főmenübe való visszatéréshez. "
   PropertyToModify: "Melyik tulajdonságot szeretné módosítani? "
   PropertyValue: "Új érték: "
   SuccessfulSave: "Könyv sikeresen elmentve!"
@@ -135,4 +135,4 @@ hu:
   SuccessfulImport: "Sikeresen importálva!"
   DeleteEnsuring: "Biztosan törölni kívánja? (i/n) "
   DeleteSuccess: "Könyv sikeresen eltávolítva!"
-  SearchNotFound: "Sajnálom, nem található ilyen könyv."
+  SearchNotFound: "Nem található ilyen könyv."

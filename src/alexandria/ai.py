@@ -5,15 +5,20 @@ import yaml
 from alexandria.data import Book, Database
 from alexandria.searchGoogle import Google
 from alexandria.searchMoly import Moly
+from alexandria.decorators import error_handler_class
 
+@error_handler_class
 class AI:
-    def __init__(self, API_keys: dict, model: str, settings: dict, db: Database):
+    def __init__(self, API_keys: dict, model: str, daily_limit: int, settings: dict, db: Database):
         self.API_KEY = API_keys["Gemini_API"]
         self.settings = settings
+        self.daily_limit = daily_limit
+        self.max_tool_steps = 8
         self.model = model
         self.moly = Moly(db)
-        self.google = Google(API_keys["GB_API"])
+        self.google = Google(API_keys["GB_API"], db)
         self.db = db
+        self.n_requests = 0 # Number of sent requests
 
         self.system_prompt = f"Role: \n{self.settings["system_prompt"]["role"]}\n"
         self.system_prompt += f"Rules: \n{"\n -".join(self.settings["system_prompt"]["rules"])}"
@@ -39,6 +44,7 @@ class AI:
             "addBooks": self.db.addBooks,
             "removeBook": self.db.removeBook,
             "updateBook": self.db.updateBook,
+            "createBook": self.createBook,
             "searchBy": self.db.searchBy,
             "searchByCategory": self.db.searchByCategory,
             "searchByShelf": self.db.searchByShelf,
@@ -49,6 +55,33 @@ class AI:
             "getAllBooks": db.getAllBooks
         }
 
+    def createBook(
+        self,
+        ID: str,
+        title: str,
+        author: str,
+        date: str,
+        img: str,
+        shelf: list[str],
+        category: list[str],
+        color: str = "#FFFFFF",
+        start: str = "---",
+        end: str = "---"
+    ) -> Book:
+        """Create a Book instance from details supplied by the user."""
+        return Book(
+            ID=ID,
+            title=title,
+            author=author,
+            date=date,
+            img=img,
+            shelf=shelf,
+            category=category,
+            color=color,
+            start=start,
+            end=end
+        )
+
     def saveChat(self, filename: str):
         """
         Save the conversation
@@ -57,50 +90,74 @@ class AI:
             yaml.safe_dump(self.conversation_log, out, sort_keys=False, allow_unicode=True)
         return {"success": True}
 
+    def _send(self, content):
+        if self.n_requests >= self.daily_limit:
+            raise RuntimeError("Daily Gemini limit reached")
+        self.n_requests += 1
+        return self.chat.send_message(content)
 
     def generateResponse(self, user_prompt: str):
         """
         Generate a new message
         """
-        response = self.chat.send_message(user_prompt)
+        response = self._send(user_prompt)
 
         self.conversation_log.append({"role": "user", "content": user_prompt})
 
         # Check out if Gemini wants to call a function (or several)
-        while True:
+        assistant_text = []
+        for _ in range(self.max_tool_steps):
+            tool_responses = []
 
-            part = response.candidates[0].content.parts[0]
+            for part in response.candidates[0].content.parts:
+                call = getattr(part, "function_call", None)
+                if call:
+                    try:
+                        if call.name in ["removeBook", "updateBook"]:
+                            result = self.tools[call.name](Book(**call.args))
+                        elif call.name == "addBooks":
+                            result = self.tools[call.name]([Book(**b) for b in call.args["books"]])
+                        else:
+                            result = self.tools[call.name](**call.args)
 
-            if not getattr(part, "function_call", None):
-                self.conversation_log.append({"role": "assistant", "content": response.text})
-                return response.text
+                        if call.name in ["searchBy", "searchByCategory", "searchByShelf", "getAllBooks"]:
+                            result = {"books": [asdict(r) for r in result]}
+                        elif "createBook" in call.name:
+                            result = asdict(result)
 
-            call = part.function_call
+                        if result is None:
+                            result = {"success": True}
+                    except Exception as error:
+                        error_message = str(error)
+                        for secret in (self.API_KEY, self.google.API_key):
+                            if secret:
+                                error_message = error_message.replace(secret, "[REDACTED]")
+                        result = {
+                            "success": False,
+                            "error": {
+                                "type": type(error).__name__,
+                                "message": error_message
+                            }
+                        }
 
-            if call.name in ["removeBook", "updateBook"]:
-                result = self.tools[call.name](Book(**call.args))
-            elif call.name == "addBooks":
-                result = self.tools[call.name]([Book(**b) for b in call.args["books"]])
-            else:
-                result = self.tools[call.name](**call.args)
+                    self.conversation_log.append({"role": "tool call", "name": call.name, "args": dict(call.args), "response": result})
+                    tool_responses.append(types.Part.from_function_response(
+                        name=call.name,
+                        response=result
+                    ))
+                else:
+                    text = getattr(part, "text", None)
+                    if text:
+                        assistant_text.append(text)
 
-            if call.name in ["searchBy", "searchByCategory", "searchByShelf", "getAllBooks"]:
-                result = {"books": [asdict(r) for r in result]}
-                
-            elif "createBook" in call.name:
-                result = asdict(result)
+            if tool_responses:
+                response = self._send(tool_responses)
+                continue
 
-            if result is None:
-                result = {"success": True}
-
-            self.conversation_log.append({"role": "tool call", "name": call.name, "args": dict(call.args), "response": result})
-
-            tool_response = types.Part.from_function_response(
-                name=call.name,
-                response=result
-            )
-
-            response = self.chat.send_message([tool_response])
+            response_text = "".join(assistant_text)
+            self.conversation_log.append({"role": "assistant", "content": response_text})
+            return response_text
+        raise OverflowError
 
 if __name__ == "__main__":
     import traceback

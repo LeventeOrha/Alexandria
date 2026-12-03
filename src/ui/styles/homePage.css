@@ -1,0 +1,243 @@
+#currentReading {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    grid-column: 1;
+    grid-row: 2;
+}
+
+#currentHeader {
+    padding: 10px;
+}
+
+.carousel {
+    width: 15vw;
+    height: 38vh;
+    display: flex;
+    overflow-x: scroll;
+    scroll-snap-type: x mandatory;
+    scroll-marker-group: after;
+    border-radius: 10px;
+    anchor-name: --carousel;
+    scroll-behavior: smooth;
+    margin-bottom: 5px;
+    margin: 10px;
+    margin-bottom: 30px;
+}
+
+.carousel::-webkit-scrollbar {
+    display: none;
+}
+
+.slide::scroll-marker {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: #ccc;
+}
+
+.slide::scroll-marker:target-current {
+    background: #222;
+}
+
+.carousel::scroll-marker-group {
+    position: absolute;
+    position-anchor: --carousel;
+    bottom: 8px;
+    left: anchor(center);
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+}
+
+.slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    padding: 2px;
+}
+
+.slide img {
+    width: 10vw;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    cursor: pointer;
+}
+
+.slide h1 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.slide h2 {
+    margin: 0;
+    font-size: medium;
+}
+
+#calendar {
+    width: 32vw;
+    padding: 12px;
+    grid-column: 4;
+    grid-row: 1 / span 2;
+}
+
+.fc-col-header-cell-cushion {
+    color: black;
+    text-decoration: none;
+}
+
+.spine {
+    writing-mode: vertical-rl;
+    padding: 2px;
+    box-sizing: border-box;
+    max-height: 250px;
+    cursor: var(--cover-cursor, pointer);
+
+    box-sizing: border-box;
+}
+
+.spine:hover {
+    border: 2px solid green;
+}
+
+.cover {
+    color: black;
+    height: 252px;
+    margin-left: 2px;
+    margin-right: 2px;
+    cursor: var(--cover-cursor, pointer);
+    box-sizing: border-box;
+}
+
+.cover:hover {
+    border: 2px solid green;
+}
+
+.shelfBody {
+    display: flex;
+    flex-direction: row;
+    align-items: end;
+    padding: 15px;
+}
+
+.shelf {
+    padding: 5px;
+}
+
+#homePage {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 10px;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+#toReadShelf {
+    grid-column: 1 / span 3;
+    grid-row: 1;
+}
+
+#ownedShelf {
+    grid-column: 2 / span 2;
+    grid-row: 2;
+}
+
+.header {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    margin: 0;
+}
+
+.today-bold .fc-daygrid-day-number {
+    font-weight: bold;
+}
+
+.refresh {
+    cursor: pointer;
+}
+
+#homeButtons {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-content: end;
+    margin-top: auto;
+    padding: 8px;
+    grid-column: 4;
+    grid-row: 2;
+}
+
+/* Small version */
+/* The switch - the box around the slider */
+.switch2 {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+}
+
+/* Hide default HTML checkbox */
+.switch2 input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* The slider */
+.slider2 {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.slider2:before {
+  position: absolute;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked + .slider2 {
+  background-color: #2196F3;
+}
+
+input:focus + .slider2 {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked + .slider2:before {
+  -webkit-transform: translateX(20px);
+  -ms-transform: translateX(20px);
+  transform: translateX(20px);
+}
+
+/* Rounded sliders */
+.slider2.round2 {
+  border-radius: 34px;
+}
+
+.slider2.round2:before {
+  border-radius: 50%;
+}

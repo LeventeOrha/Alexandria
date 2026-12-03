@@ -12,6 +12,9 @@ dependencies = [
     "PyYAML",
     "requests",
     "beautifulsoup4",
+    "opencv-python",
+    "pywebview",
+    "pillow"
 ]
 
 [tool.setuptools.packages.find]

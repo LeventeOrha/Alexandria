@@ -6,5 +6,14 @@
     "categories": "./datafiles/categories.yml",
     "Language_file": "./datafiles/cmd_langs.yml",
     "Language": "en",
-    "GUI_useage": false
+    "GUI_useage": true,
+    "GUI_text_file": "./datafiles/gui_langs.yml",
+    "aiColor": "#008000",
+    "userColor": "#00ffff",
+    "background": "bookshelf_background.jpg",
+    "toReadShelf": "To read",
+    "ownedShelf": "Owned",
+    "currentShelf": "Reading",
+    "Pre-defined_shelves": true,
+    "Gemini_daily_limit": 20
 }
