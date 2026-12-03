@@ -13,7 +13,8 @@ dependencies = [
     "requests",
     "beautifulsoup4",
     "opencv-python",
-    "pywebview"
+    "pywebview",
+    "pillow"
 ]
 
 [tool.setuptools.packages.find]
