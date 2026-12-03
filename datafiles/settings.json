@@ -14,6 +14,6 @@
     "toReadShelf": "To read",
     "ownedShelf": "Owned",
     "currentShelf": "Reading",
-    "Pre-defined_shelves": false,
+    "Pre-defined_shelves": true,
     "Gemini_daily_limit": 20
 }
