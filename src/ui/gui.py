@@ -151,6 +151,10 @@ class API:
         self.moly = Moly(self.db)
         self.ol = OpenLibrary(self.db)
 
+        # Create the logs folder just in case (if new user)
+        if self.db.is_new:
+            os.mkdir("./logs")
+
         # Check out if the API key file is found
         if os.path.exists(params["API_file"]):
            # Then create Google Books and Gemini
