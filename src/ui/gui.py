@@ -361,12 +361,8 @@ class API:
             Options for the different settings
         """
         params = self.params.copy()
-        try:
-            params["GBooksAPIkey"] = self.api_keys["GB_API"]
-            params["GeminiAPI"] = self.api_keys["Gemini_API"]
-        except AttributeError:
-            params["GBooksAPIkey"] = ""
-            params["GeminiAPI"] = ""
+        params["GBooksAPIkey"] = self.api_keys.get("GB_API", "")
+        params["GeminiAPI"] = self.api_keys.get("Gemini_API", "")
 
         return params, self.settings_options
 
