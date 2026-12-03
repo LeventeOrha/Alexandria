@@ -155,6 +155,11 @@ class API:
         if self.db.is_new:
             os.mkdir("./logs")
 
+        # Default holders for easier handling
+        self.api_keys = {}
+        self.gb = None
+        self.ai = None
+
         # Check out if the API key file is found
         if os.path.exists(params["API_file"]):
            # Then create Google Books and Gemini
@@ -379,9 +384,9 @@ class API:
         for key in self.params.keys() & params.keys():
             self.params[key] = params[key]
 
-        # Save API keys
-        self.api_keys["GB_API"] = params["GBooksAPIkey"]
-        self.api_keys["Gemini_API"] = params["GeminiAPI"]
+        # Save API keys - escape them if needed
+        self.api_keys["GB_API"] = params.get("GBooksAPIkey", "")
+        self.api_keys["Gemini_API"] = params.get("GeminiAPI", "")
 
         # Write them out into the file
         with open(self.params["API_file"], "wt", encoding="utf-8") as out:
