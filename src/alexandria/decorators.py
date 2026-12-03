@@ -14,12 +14,14 @@ def error_handler(func):
             return func(*args, **kwargs)
         except:
             save_name = f"./logs/{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+            args_to_log = {k: v for k, v in bound.arguments.items() if k != "self"}
             with open(save_name, "wt", encoding="utf-8") as out:
                 out.write("Error occured:\n")
                 msg = traceback.format_exc()
                 out.write(msg + "\n")
                 out.write(f"Function called: {func.__name__}() with arguments:\n")
-                out.write(json.dumps(dict(bound.arguments), indent=4, ensure_ascii=False))
+                out.write(json.dumps(args_to_log, indent=4, ensure_ascii=False, default=str))
+            raise
     return wrapper
 
 def error_handler_class(cls):
