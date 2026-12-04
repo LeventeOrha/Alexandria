@@ -464,35 +464,23 @@ class API:
         )
         root.destroy() # close tkinter
 
-        with open("background.log", "wt") as out:
-            out.write(f"File path given: {filePath}\n")
+        # Check file extension
+        if filePath.rsplit(".", 1)[1].lower() in ["png", "jpg", "jpeg", "svg"]:
 
-            # Check file extension
-            if filePath.rsplit(".", 1)[1].lower() in ["png", "jpg", "jpeg", "svg"]:
-                out.write(f"shutil.copy: {shutil.copy}\n")
-                out.write(f"os.path.basename: {os.path.basename}\n")
-                out.write(f"cwd: {os.getcwd()}\n")
+            destination_folder = os.path.abspath("./src/ui/images")
 
-                destination_folder = os.path.abspath("./src/ui/images")
+            # Copy the file in the images folder
+            try:
+                dest = shutil.copy(filePath, destination_folder)
+            except shutil.SameFileError:
+                pass
 
-                # Copy the file in the images folder
-                try:
-                    dest = shutil.copy(filePath, destination_folder)
-                    out.write(f"Shutil return: {dest}")
-                except shutil.SameFileError:
-                    pass
-                except Exception as e:
-                    out.write(f"Error occured:\n{e}\n\n")
+            # Extract the filename itself
+            fileName = os.path.basename(filePath)
 
-                out.write(f"Designated folder now contains: {os.listdir(destination_folder)}\n")
-                # Extract the filename itself
-                fileName = os.path.basename(filePath)
-                out.write(f"Basename repr: {repr(fileName)}\n")
-                out.write(f"Basename: {fileName}\n")
-
-                # Save the file's NAME and return it
-                self.params["background"] = fileName
-                return fileName
+            # Save the file's NAME and return it
+            self.params["background"] = fileName
+            return fileName
 
     def getHistory(self) -> list[dict[str, str]]:
         """
