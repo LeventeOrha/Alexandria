@@ -81,6 +81,7 @@ window.app.shelfOptions.forEach((shelf) => {
 
 // Save new books on a shelf button
 document.getElementById("saveBooksOnShelf").addEventListener("click", async () => {
+    document.body.style.cursor = "progress"
     const shelf = document.getElementById("saveShelf").value
     var ids = []
     var imgs = []
@@ -90,7 +91,8 @@ document.getElementById("saveBooksOnShelf").addEventListener("click", async () =
             imgs.push(checkbox.closest("div").dataset.img)
         }
     })
-    await window.python.addBooks(ids, shelf, imgs)
+    const NrSavedBooks = await window.python.addBooks(ids, shelf, imgs)
     console.log("Save successful!")
-    notify(window.app.inCodeText["SuccessfulSave"])
+    document.body.style.cursor  ="default"
+    notify(`${NrSavedBooks} ${window.app.inCodeText["NrSavedBooks"]}`)
 })

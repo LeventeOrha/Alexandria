@@ -140,7 +140,7 @@ class Python {
     // (ids of all books to be added, shelf to place on)
     // (list[str], str, list[str]) -> None
     async addBooks(ids, shelf, imgs) {
-        await window.pywebview.api.addBooks(ids, shelf, imgs)
+        return await window.pywebview.api.addBooks(ids, shelf, imgs)
     }
 
     // Update a book's data

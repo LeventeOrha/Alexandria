@@ -283,11 +283,18 @@ class API:
             IDs of the books to be added
         shelf: `str`
             Shelf to place these books on
+        
+        Returns
+        -------
+        len(books): `int`
+            Number of successfully saved added books
         """
         books = []
         for i in range(len(ids)):
             ID = ids[i]
             img = imgs[i]
+            if self.db.bookExists(ID): # Skip books that already exists in the database
+                continue
             if "moly" in ID:
                 book = self.moly.createBook(ID, shelf, img)
             elif "OL" in ID:
@@ -296,7 +303,7 @@ class API:
                 book = self.gb.createBook(ID, shelf)
             books.append(book)
         self.db.addBooks(books)
-        return
+        return len(books)
     
     def saveBook(self, b: dict[str]) -> None:
         """
