@@ -10,6 +10,7 @@ import sqlite3
 import shutil
 import os
 from google.genai import errors
+import urllib.request
 
 from alexandria.data import Book, Database
 import alexandria.utils as au
@@ -19,6 +20,14 @@ from alexandria.searchOLibrary import OpenLibrary
 from alexandria.decorators import error_handler_class, error_handler
 from alexandria.ai import AI
 import alexandria.categories as acats
+
+@error_handler
+def country_code() -> str:
+    """
+    Get which country does the IP adress belongs to -> moly.hu only works in Hungary
+    """
+    with urllib.request.urlopen("http://ip-api.com/json/?fields=countryCode", timeout=5) as r:
+        return json.load(r)["countryCode"]
 
 @error_handler_class
 class Shelves:
@@ -160,6 +169,8 @@ class API:
         self.gb = None
         self.ai = None
 
+        self.location = country_code()
+
         # Check out if the API key file is found
         if os.path.exists(params["API_file"]):
            # Then create Google Books and Gemini
@@ -208,7 +219,7 @@ class API:
         """
         Search a new book online
         """
-        if False: # lang == "hu"
+        if (lang == "hu") and (self.location == "HU"):
             books = self.moly.searchBook(title, author)
         else:
             books = None
